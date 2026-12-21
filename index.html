@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jadwal konten Claude</title>
-<meta name="claude:search" content="Planner dan tracker jadwal upload konten animasi Claude bertema GHUFTHA. Tambah, edit dan centang konten per minggu (Senin, Rabu, Jumat), lihat progres bulanan, status produksi dari ide sampai uploaded, dan tampilan kalender. Tampilan gelap dengan gradasi magenta ke cyan, mirip content calendar atau editorial planner.">
+<meta name="claude:search" content="Planner dan tracker jadwal upload konten animasi Claude bertema GHUFTHA. Tambah, edit dan centang konten per minggu (Senin, Rabu, Jumat), lihat progres bulanan, status produksi dari ide sampai uploaded, dan tampilan kalender. Data bisa disinkronkan ke Google Sheets. Tampilan gelap dengan gradasi magenta ke cyan, mirip content calendar atau editorial planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-u
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--c)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--c);outline-offset:2px}
 
 header{position:relative;background:radial-gradient(900px 380px at 10% -10%,#e41ff533,transparent 70%),radial-gradient(800px 360px at 95% 0%,#22d3ee2a,transparent 70%),#100d15;border-bottom:1px solid var(--line);overflow:hidden}
@@ -165,6 +166,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <input class="inp" id="q" type="search" placeholder="Cari judul / keterangan" aria-label="Cari">
   <select class="inp" id="fs" aria-label="Filter status"><option value="">Semua status</option></select>
   <button class="btn" id="copy" title="Salin tabel bulan ini sebagai CSV"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Salin CSV</button>
+  <button class="btn ic" id="cfgb" aria-label="Sinkron Google Sheets" title="Sinkron Google Sheets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
   <button class="btn pri" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambah konten</button>
  </div>
 </div>
@@ -188,6 +190,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
    <button class="btn" type="button" id="cancel">Batal</button>
    <span class="sp"></span>
    <button class="btn del" type="button" id="delb">Hapus</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="cfg">
+ <form id="cfgf">
+  <h3>Sinkron Google Sheets</h3>
+  <p class="sub">Tempel URL Web app dari Apps Script supaya data tersimpan di Google Sheet dan sama di semua perangkat. Kosongkan untuk menyimpan di browser ini saja.</p>
+  <label>URL Web app<input class="inp" id="cUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+  <label>PIN (kalau diisi di Apps Script)<input class="inp" id="cPin" type="password" autocomplete="off"></label>
+  <p class="sub" id="cInfo"></p>
+  <div class="acts">
+   <button class="btn pri">Simpan &amp; hubungkan</button>
+   <button class="btn" type="button" id="cClose">Tutup</button>
+   <span class="sp"></span>
+   <button class="btn" type="button" id="cUp" hidden>Kirim data browser ke Sheet</button>
   </div>
  </form>
 </dialog>
@@ -231,16 +249,51 @@ const clean=it=>({id:it.id,date:it.date,title:it.title||'',link:it.link||'',note
 async function put(it){
  it=clean(it);
  const i=items.findIndex(x=>x.id===it.id);i<0?items.push(it):items[i]=it;render();
- if(mode==='db'){try{await db.doc('items/'+it.id).set(it)}catch(e){toast('Gagal menyimpan: '+(e.message||e))}}else saveLocal();
+ if(mode==='db'){try{await db.doc('items/'+it.id).set(it)}catch(e){toast('Gagal menyimpan: '+(e.message||e))}}
+ else{saveLocal();if(mode==='sheets')sync({action:'put',item:it})}
 }
 async function del(id){
  items=items.filter(x=>x.id!==id);render();
- if(mode==='db'){try{await db.doc('items/'+id).delete()}catch(e){toast('Gagal menghapus: '+(e.message||e))}}else saveLocal();
+ if(mode==='db'){try{await db.doc('items/'+id).delete()}catch(e){toast('Gagal menghapus: '+(e.message||e))}}
+ else{saveLocal();if(mode==='sheets')sync({action:'del',id})}
 }
 function setSync(t,c){const s=$('#sync');s.textContent=t;s.style.setProperty('--dot',c)}
 
-function startLocal(){const l=loadLocal();items=Array.isArray(l)?l:seed();if(!l)saveLocal();mode='local';setSync('Tersimpan di browser ini','#a7a0b5');render()}
+/* ---------- Google Sheets (Apps Script Web app) ---------- */
+const SHEET_URL='https://script.google.com/macros/s/AKfycby6CXK3v9ZJOyCU5HWFPIxlNkjOpwvYglculfdhssGpBPgcoQNdpZuq4MzraLs8jnGk/exec'; // opsional: tempel URL Web app di sini supaya semua perangkat langsung terhubung
+let cfg={url:SHEET_URL,pin:''};
+try{const c=JSON.parse(localStorage.getItem(KEY+'-cfg'));if(c&&typeof c.url==='string')cfg={url:c.url,pin:String(c.pin||'')}}catch(e){}
+const okUrl=u=>/^https:\/\/script\.google(usercontent)?\.com\//.test(u);
+async function api(body){
+ const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin:cfg.pin})});
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'Gagal');return j;
+}
+const norm=x=>({id:String(x.id),date:String(x.date).slice(0,10),title:String(x.title??''),link:String(x.link??''),note:String(x.note??''),status:STL[x.status]?String(x.status):'ide',updated:+x.updated||0});
+let pending=0,queue=Promise.resolve(),timer=0;
+const SOK=()=>setSync('Tersinkron · Google Sheets','#34d399');
+function sync(b){
+ pending++;setSync('Menyimpan ke Sheets…','#f59e0b');
+ queue=queue.then(()=>api(b)).then(()=>{if(pending===1)SOK()},e=>{setSync('Gagal simpan ke Sheets','#fb7185');toast('Gagal simpan ke Google Sheets: '+e.message)}).finally(()=>pending--);
+}
+async function pull(){
+ if(mode!=='sheets'||pending||dlg.open)return;
+ try{const j=await api({action:'list'});if(pending||mode!=='sheets')return;items=(j.items||[]).filter(x=>x.id&&x.date).map(norm);saveLocal();render();SOK()}
+ catch(e){
+  setSync('Gagal terhubung ke Sheets: '+e.message,'#fb7185');
+  if(e.message==='PIN salah'&&!cdlg.open){$('#cfgb').click();$('#cInfo').textContent=cfg.pin?'PIN salah, coba lagi.':'Masukkan PIN sekali di perangkat ini untuk membuka jadwal.';$('#cPin').focus()}
+ }
+}
+function startSheets(){
+ mode='sheets';const l=loadLocal();items=Array.isArray(l)?l:[];render();
+ setSync('Menghubungkan ke Google Sheets…','#f59e0b');pull();
+ clearInterval(timer);timer=setInterval(pull,30000);
+}
+addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+
+function startLocal(){clearInterval(timer);const l=loadLocal();items=Array.isArray(l)?l:seed();if(!l)saveLocal();mode='local';setSync('Tersimpan di browser ini','#a7a0b5');render()}
 function startDb(d){
+ clearInterval(timer);$('#cfgb').hidden=true;
  db=d;mode='db';setSync('Tersinkron','#34d399');
  db.collection('items').onSnapshot(s=>{items=s.docs.map(x=>({...x.data(),id:x.id}));render()},e=>{setSync('Sinkron gagal','#fb7185');toast('Sinkron gagal: '+(e.message||e))});
 }
@@ -351,12 +404,47 @@ $('#copy').onclick=async()=>{
 };
 addEventListener('claude:export',e=>e.detail.setRows('#main',csvRows()));
 
+/* ---------- pengaturan sinkron ---------- */
+const cdlg=$('#cfg');
+const backup=()=>{try{const b=JSON.parse(localStorage.getItem(KEY+'-lokal'));return Array.isArray(b)?b:[]}catch(e){return[]}};
+$('#cfgb').onclick=()=>{
+ $('#cUrl').value=cfg.url;$('#cPin').value=cfg.pin;
+ const b=backup().length;$('#cInfo').textContent=b?`${b} konten dari browser ini tersimpan sebagai cadangan dan bisa dikirim ke Sheet.`:'';
+ $('#cUp').hidden=!b;cdlg.showModal();
+};
+$('#cClose').onclick=()=>cdlg.close();
+$('#cfgf').addEventListener('submit',e=>{
+ e.preventDefault();
+ const u=$('#cUrl').value.trim();
+ if(u&&!okUrl(u)){toast('URL harus dari script.google.com (berakhiran /exec)');return}
+ if(mode==='local'&&items.length){try{localStorage.setItem(KEY+'-lokal',JSON.stringify(items))}catch(e){}}
+ cfg={url:u,pin:$('#cPin').value};
+ try{localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg))}catch(e){}
+ cdlg.close();
+ if(u){startSheets();toast('Menghubungkan ke Google Sheets…')}else{startLocal();toast('Sinkron dimatikan, data disimpan di browser')}
+});
+$('#cUp').onclick=async()=>{
+ const b=backup();
+ if(mode!=='sheets'){toast('Simpan URL dan hubungkan dulu');return}
+ if(!b.length)return;
+ try{setSync('Mengirim ke Sheets…','#f59e0b');await api({action:'bulk',items:b.map(clean)});
+  try{localStorage.removeItem(KEY+'-lokal')}catch(e){}
+  cdlg.close();toast(b.length+' konten terkirim ke Google Sheets');pull()}
+ catch(e){setSync('Gagal kirim ke Sheets','#fb7185');toast('Gagal kirim: '+e.message)}
+};
+
 /* ---------- boot ---------- */
 if(window.claude?.use){
+ $('#cfgb').hidden=true;
  setSync('Menghubungkan…','#f59e0b');
  let local=false;const t=setTimeout(()=>{local=true;startLocal()},10000);
  window.claude.use('db').then(d=>{clearTimeout(t);if(d)startDb(d);else if(!local)startLocal()}).catch(()=>{clearTimeout(t);if(!local)startLocal()});
-}else startLocal();
+}else if(cfg.url&&okUrl(cfg.url)){
+ // pertama kali tersambung: simpan data lama browser ini sebagai cadangan yang bisa dikirim ke Sheet
+ try{const l=loadLocal();if(!localStorage.getItem(KEY+'-cfg')&&!localStorage.getItem(KEY+'-lokal')&&Array.isArray(l)&&l.length)localStorage.setItem(KEY+'-lokal',JSON.stringify(l))}catch(e){}
+ startSheets();
+}
+else startLocal();
 }
 </script>
 </body>
