@@ -87,8 +87,16 @@ tr.today{box-shadow:inset 3px 0 0 var(--c)}
 .cell.out{opacity:.35}
 .cell.td{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
 .cell .n{font:700 13px Orbitron,sans-serif;color:var(--mute)}
-.ev{font-size:12px;line-height:1.3;border-radius:7px;padding:4px 6px;background:#ffffff0c;border-left:3px solid currentColor;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ev span{color:var(--ink)}
+.cell .n{display:flex;align-items:center;justify-content:space-between}
+.cell.st{background:color-mix(in srgb,currentColor 16%,var(--p));border-color:color-mix(in srgb,currentColor 60%,transparent)}
+.cell.st .n{color:currentColor}
+.cell.up{background:#34d399;border-color:#34d399;color:#04251a}
+.cell.up .n{color:#04251a}
+.cell.up:hover{background:#4ee6ad}
+.ev{font-size:12px;line-height:1.3;font-weight:600;border-radius:7px;padding:4px 7px;background:currentColor;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.ev span{color:#0b0910}
+.cell.up .ev{background:#04251a26}
+.cell.up .ev span{color:#04251a}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 0;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:6px}
 
@@ -279,7 +287,9 @@ function renderCal(){
  let h=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<div class="dn">${d}</div>`).join('');
  for(let i=0;i<cells;i++){
   const d=new Date(cy,cm,1-o+i),s=iso(d),ev=list.filter(x=>x.date===s);
-  h+=`<button class="cell ${d.getMonth()!==cm?'out':''} ${s===t?'td':''}" data-day="${s}" aria-label="${d.getDate()} ${BLN[d.getMonth()]}, ${ev.length} konten"><span class="n">${d.getDate()}</span>${ev.map(x=>`<span class="ev s-${esc(x.status)}" data-eid="${esc(x.id)}"><span>${esc(x.title||'Slot kosong')}</span></span>`).join('')}</button>`;
+  const ord=ST.map(x=>x[0]),low=ev.length?ev.map(x=>x.status).sort((a,b)=>ord.indexOf(a)-ord.indexOf(b))[0]:'';
+  const cs=!ev.length?'':low==='uploaded'?'up':'st s-'+low;
+  h+=`<button class="cell ${cs} ${d.getMonth()!==cm?'out':''} ${s===t?'td':''}" data-day="${s}" aria-label="${d.getDate()} ${BLN[d.getMonth()]}, ${ev.length} konten${low?', '+STL[low]:''}"><span class="n">${d.getDate()}${low==='uploaded'?' <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>':''}</span>${ev.map(x=>`<span class="ev s-${esc(x.status)}" data-eid="${esc(x.id)}"><span>${esc(x.title||'Slot kosong')}</span></span>`).join('')}</button>`;
  }
  $('#main').innerHTML=`<div class="cal">${h}</div><div class="legend">${ST.map(([v,l])=>`<span class="s-${v}"><i></i>${l}</span>`).join('')}</div>`;
 }
