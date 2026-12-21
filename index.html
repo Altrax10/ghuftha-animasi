@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0910">
 <title>Jadwal konten Claude</title>
 <meta name="claude:search" content="Planner dan tracker jadwal upload konten animasi Claude bertema GHUFTHA. Tambah, edit dan centang konten per minggu (Senin, Rabu, Jumat), lihat progres bulanan, status produksi dari ide sampai uploaded, dan tampilan kalender. Data bisa disinkronkan ke Google Sheets. Tampilan gelap dengan gradasi magenta ke cyan, mirip content calendar atau editorial planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +37,29 @@ h1{font:700 clamp(20px,2.6vw,28px)/1.2 Sora,sans-serif;margin:12px 0 4px}
 .tools{position:sticky;top:0;z-index:5;background:#0b0910e8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0}
 .mon{display:flex;align-items:center;gap:6px}
-.mon h2{font:700 18px/1 Orbitron,sans-serif;margin:0 6px;min-width:9.5em;text-align:center}
+.mon h2{font:700 18px/1 Orbitron,sans-serif;margin:0;min-width:10.5em;text-align:center}
+.mbtn{font:inherit;width:100%;min-height:44px;padding:0 10px;border:1px solid transparent;border-radius:12px;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:border-color .2s,background .2s}
+.mbtn:hover{border-color:var(--line);background:var(--p2)}
+.mbtn svg{color:var(--c);transition:transform .2s}
+.mbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.btn.mob{display:none}
+
+.mpd{width:min(380px,calc(100vw - 24px))}
+.mpw{padding:18px;display:grid;gap:14px}
+.mph{display:flex;align-items:center;justify-content:space-between}
+.mph .btn{border-color:transparent;background:transparent}
+.mpy{display:flex;align-items:center;justify-content:space-between;background:var(--p2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.mpy .btn{border-color:transparent;background:transparent}
+.mpy b{font:700 20px/1 Orbitron,sans-serif;font-variant-numeric:tabular-nums}
+.mpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mo{min-height:60px;border-radius:14px;border:1px solid var(--line);background:var(--p);cursor:pointer;display:grid;place-content:center;gap:2px;text-align:center;transition:border-color .2s,background .2s}
+.mo span{font-weight:700;font-size:15px}
+.mo small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.mo:hover{border-color:#5b4f6b;background:var(--p2)}
+.mo.now{border-color:var(--c)}
+.mo.sel{background:var(--g);border-color:transparent;color:#fff}
+.mo.sel small{color:#ffffffd0}
+#mpNow{justify-content:center}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--p2);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:border-color .2s,background .2s}
 .btn:hover{border-color:#5b4f6b}
 .ic{width:44px;padding:0;justify-content:center}
@@ -123,12 +146,55 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 @media(max-width:860px){.hd{grid-template-columns:minmax(0,1fr);padding:24px 0}#q{width:100%;order:9}.sp{display:none}}
 @media(max-width:600px){
- .mon h2{min-width:0;font-size:15px}
+ .wrap{padding:0 14px}
+ /* header ringkas */
+ .hd{gap:14px;padding:16px 0 18px}
+ .logo{font-size:34px}
+ h1{font-size:17px;margin:8px 0 0}
+ .sub{font-size:14px}.hd>div:first-child .sub{display:none}
+ .stats{gap:8px}.st{padding:8px 10px;border-radius:12px}.st b{font-size:22px}.st span{font-size:12px;line-height:1.3;display:block}
+ .next{font-size:13px}
+ /* toolbar: baris 1 navigasi bulan, baris 2 tampilan + filter + aksi */
+ .tools{backdrop-filter:none;background:#0b0910f7}
+ .tb{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;padding:10px 0;padding-top:max(10px,env(safe-area-inset-top))}
+ .mon{grid-column:1/-1;gap:6px}
+ .mon h2{flex:1;min-width:0;font-size:15px;white-space:nowrap}
+ .mbtn{border-color:var(--line);background:var(--p2);gap:6px;padding:0 8px}
+ #today{padding:0 12px}
+ .seg button{flex:1;padding:0 10px}
+ .btn.mob{display:inline-flex}
+ #copy{width:44px;padding:0;justify-content:center}
+ .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .seg{order:1}#qbtn{order:2}#copy{order:3}#cfgb{order:4}
+ #q,#fs{display:none;order:5}
+ #q{grid-column:1/2;width:100%}
+ #fs{grid-column:2/-1;width:100%;padding:0 8px;font-size:15px}
+ .tools.sq #q,.tools.sq #fs{display:block}
+ .tools.sq #qbtn,#qbtn.act{border-color:var(--c);color:var(--c)}
+ /* tombol tambah jadi FAB */
+ #add{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;padding:0;border-radius:18px;justify-content:center;box-shadow:0 10px 28px #b03cf566,0 2px 8px #0008}
+ #add svg{width:24px;height:24px}
+ main{padding:16px 0 110px}
+ .toast{bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 120px))}
+ footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ /* minggu & tabel */
+ .wk{border-radius:14px;margin-bottom:14px}
+ .wh{padding:10px 12px;gap:6px 10px}
+ .wh .btn{margin-left:0;width:100%;justify-content:center}
+ .lk{max-width:100%}.nt{max-width:none}
+ .cal{gap:4px}.cal .dn{font-size:12px}
+ /* pemilih bulan jadi bottom sheet */
+ @media(max-width:400px){#today{display:none}}
+ .mpd{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+ .mpd[open]{animation:sheet .22s ease-out}
+ .mo{min-height:64px}
+ dialog:not(.mpd){max-height:calc(100dvh - 24px);overflow:auto}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tr{border-bottom:1px dashed var(--line)}.no,.c-act{width:auto;text-align:start}
  .cell{min-height:64px;padding:4px}.ev{font-size:0;padding:0;height:6px;border-left:0;background:currentColor}
  .row2{grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -154,7 +220,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
  <div class="wrap tb">
   <div class="mon">
    <button class="btn ic" id="prev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-   <h2 id="mlabel">Desember 2026</h2>
+   <h2><button class="mbtn" id="mbtn" aria-haspopup="dialog" title="Pilih bulan"><span id="mlabel">Desember 2026</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></h2>
    <button class="btn ic" id="nextm" aria-label="Bulan berikutnya"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
    <button class="btn" id="today">Hari ini</button>
   </div>
@@ -163,11 +229,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
    <button id="vK" aria-pressed="false">Kalender</button>
   </div>
   <span class="sp"></span>
+  <button class="btn ic mob" id="qbtn" aria-label="Cari dan filter" aria-expanded="false" aria-controls="q fs"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
   <input class="inp" id="q" type="search" placeholder="Cari judul / keterangan" aria-label="Cari">
   <select class="inp" id="fs" aria-label="Filter status"><option value="">Semua status</option></select>
-  <button class="btn" id="copy" title="Salin tabel bulan ini sebagai CSV"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Salin CSV</button>
+  <button class="btn" id="copy" title="Salin tabel bulan ini sebagai CSV" aria-label="Salin CSV"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="lbl">Salin CSV</span></button>
   <button class="btn ic" id="cfgb" aria-label="Sinkron Google Sheets" title="Sinkron Google Sheets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
-  <button class="btn pri" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambah konten</button>
+  <button class="btn pri" id="add" aria-label="Tambah konten"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Tambah konten</span></button>
  </div>
 </div>
 
@@ -192,6 +259,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
    <button class="btn del" type="button" id="delb">Hapus</button>
   </div>
  </form>
+</dialog>
+
+<dialog id="mpd" class="mpd" aria-labelledby="mpT">
+ <div class="mpw">
+  <div class="mph">
+   <h3 id="mpT">Pilih bulan</h3>
+   <button class="btn ic" type="button" id="mpX" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="mpy">
+   <button class="btn ic" type="button" id="ypv" aria-label="Tahun sebelumnya"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+   <b id="ylab" aria-live="polite">2026</b>
+   <button class="btn ic" type="button" id="ynx" aria-label="Tahun berikutnya"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+  <div class="mpg" id="mpg" role="group" aria-label="Bulan"></div>
+  <button class="btn" type="button" id="mpNow">Ke bulan ini</button>
+ </div>
 </dialog>
 
 <dialog id="cfg">
@@ -313,6 +396,7 @@ function render(){
  const nEl=$('#next');
  if(nx){const d=pd(nx.date),dd=Math.round((d-pd(t))/864e5);nEl.innerHTML=`Berikutnya: <strong>${HARI[d.getDay()]} ${fmt(nx.date)}</strong> · ${esc(nx.title||'judul belum diisi')} · ${dd===0?'hari ini':dd===1?'besok':dd+' hari lagi'}`}
  else nEl.textContent='Belum ada jadwal berikutnya.';
+ $('#qbtn').classList.toggle('act',!!($('#q').value||$('#fs').value));
  view==='tabel'?renderTable():renderCal();
 }
 function renderTable(){
@@ -389,12 +473,39 @@ $('#main').addEventListener('change',e=>{
 const go=d=>{cm+=d;if(cm<0){cm=11;cy--}if(cm>11){cm=0;cy++}render()};
 $('#prev').onclick=()=>go(-1);$('#nextm').onclick=()=>go(1);
 $('#today').onclick=()=>{cy=now.getFullYear();cm=now.getMonth();render()};
+
+/* ---------- pemilih bulan ---------- */
+const mpd=$('#mpd'),BS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];let py=cy;
+function renderMp(){
+ $('#ylab').textContent=py;
+ const cnt=Array(12).fill(0),up=Array(12).fill(0);
+ for(const x of items){const d=pd(x.date);if(d.getFullYear()===py){cnt[d.getMonth()]++;if(x.status==='uploaded')up[d.getMonth()]++}}
+ $('#mpg').innerHTML=BS.map((b,i)=>{
+  const sel=py===cy&&i===cm,nw=py===now.getFullYear()&&i===now.getMonth();
+  return `<button type="button" class="mo${sel?' sel':''}${nw?' now':''}" data-m="${i}" aria-label="${BLN[i]} ${py}${cnt[i]?', '+cnt[i]+' konten':''}"${sel?' aria-current="true"':''}><span>${b}</span><small>${cnt[i]?`${up[i]}/${cnt[i]}`:'–'}</small></button>`}).join('');
+}
+const openMp=()=>{py=cy;renderMp();mpd.showModal();$('#mbtn').setAttribute('aria-expanded','true');($('#mpg .sel')||$('#mpg button')).focus()};
+$('#mbtn').onclick=openMp;
+$('#ypv').onclick=()=>{py--;renderMp()};$('#ynx').onclick=()=>{py++;renderMp()};
+$('#mpg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;cy=py;cm=+b.dataset.m;mpd.close();render()};
+$('#mpNow').onclick=()=>{cy=now.getFullYear();cm=now.getMonth();mpd.close();render()};
+$('#mpX').onclick=()=>mpd.close();
+mpd.addEventListener('click',e=>{if(e.target===mpd)mpd.close()});
+mpd.addEventListener('close',()=>{$('#mbtn').setAttribute('aria-expanded','false');$('#mbtn').focus()});
+$('#mpg').addEventListener('keydown',e=>{
+ const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:-3,ArrowDown:3}[e.key];if(k==null)return;e.preventDefault();
+ const bs=[...$('#mpg').children],i=bs.indexOf(document.activeElement);if(i<0)return;
+ const j=i+k;if(j<0){py--;renderMp();$('#mpg').children[j+12].focus()}else if(j>11){py++;renderMp();$('#mpg').children[j-12].focus()}else bs[j].focus();
+});
+
+/* ---------- cari (mobile) ---------- */
+$('#qbtn').onclick=()=>{const on=$('.tools').classList.toggle('sq');$('#qbtn').setAttribute('aria-expanded',on);if(on)$('#q').focus()};
 $('#add').onclick=()=>openDlg();
 $('#q').addEventListener('input',render);$('#fs').addEventListener('change',render);
 const setView=v=>{view=v;$('#vT').setAttribute('aria-pressed',v==='tabel');$('#vK').setAttribute('aria-pressed',v==='kalender');try{localStorage.setItem(KEY+'-view',v)}catch(e){}render()};
 $('#vT').onclick=()=>setView('tabel');$('#vK').onclick=()=>setView('kalender');
 try{const v=localStorage.getItem(KEY+'-view');if(v==='kalender'){view=v;$('#vT').setAttribute('aria-pressed','false');$('#vK').setAttribute('aria-pressed','true')}}catch(e){}
-addEventListener('keydown',e=>{if(dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1);if(e.key==='n')openDlg()});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1);if(e.key==='n')openDlg()});
 
 const csvRows=()=>monthItems().map((x,i)=>{const d=pd(x.date);return{No:i+1,Minggu:'Minggu ke-'+wk(d),Hari:HARI[d.getDay()],Tanggal:fmt(x.date),Judul:x.title,Link:x.link,Status:STL[x.status]||x.status,Keterangan:x.note,Upload:x.status==='uploaded'?'√':''}});
 $('#copy').onclick=async()=>{
