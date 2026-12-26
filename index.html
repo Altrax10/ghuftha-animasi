@@ -292,9 +292,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
    <button class="btn" id="today">Hari ini</button>
   </div>
   <div class="seg" role="group" aria-label="Tampilan">
-   <button id="vT" aria-pressed="true">Tabel</button>
+   <button id="vL" aria-pressed="true">List</button>
+   <button id="vT" aria-pressed="false">Tabel</button>
    <button id="vK" aria-pressed="false">Kalender</button>
-   <button id="vL" aria-pressed="false">List</button>
   </div>
   <span class="sp"></span>
   <button class="btn ic mob" id="qbtn" aria-label="Cari dan filter" aria-expanded="false" aria-controls="q fs"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
@@ -407,7 +407,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const safe=u=>/^https:\/\//i.test(u||'');
 const todayIso=()=>iso(new Date());
 
-let items=[],mode='local',db=null,view='tabel',editing=null,undoFn=null;
+let items=[],mode='local',db=null,view='list',editing=null,undoFn=null;
 const now=new Date();let cy=now.getFullYear(),cm=now.getMonth();
 
 $('#fs').innerHTML+=ST.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
@@ -700,15 +700,17 @@ $('#qa').addEventListener('submit',e=>{
  put({id:uid(),date:'',title:t,status:'ide'});$('#qaT').value='';$('#qaT').focus();toast('Masuk ke list');
 });
 $('#q').addEventListener('input',render);$('#fs').addEventListener('change',render);
-const VIEWS={tabel:'#vT',kalender:'#vK',list:'#vL'};
+const VIEWS={list:'#vL',tabel:'#vT',kalender:'#vK'};
 function applyView(v){
  view=v;for(const k in VIEWS)$(VIEWS[k]).setAttribute('aria-pressed',k===v);
  const l=v==='list',t=l?'Tambah ke list':'Pilih konten';
  $('.mon').hidden=l;$('#qaw').hidden=!l;$('#addL').textContent=t;$('#add').setAttribute('aria-label',t);
 }
-const setView=v=>{applyView(v);try{localStorage.setItem(KEY+'-view',v)}catch(e){}render()};
+const setView=v=>{applyView(v);try{sessionStorage.setItem(KEY+'-view',v)}catch(e){}render()};
 for(const k in VIEWS)$(VIEWS[k]).onclick=()=>setView(k);
-try{const v=localStorage.getItem(KEY+'-view');if(VIEWS[v])applyView(v)}catch(e){}
+// List selalu jadi tampilan pembuka; refresh di tab yang sama tetap di tampilan terakhir
+let v0=null;try{v0=sessionStorage.getItem(KEY+'-view')}catch(e){}
+applyView(VIEWS[v0]?v0:'list');
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(view!=='list'){if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)}if(e.key==='n'){e.preventDefault();addNew()}});
 
 const csvRows=()=>(view==='list'?[...inList(),...dated()]:monthItems()).map((x,i)=>{const d=x.date&&pd(x.date);return{No:i+1,Minggu:d?'Minggu ke-'+wk(d):'',Hari:d?HARI[d.getDay()]:'',Tanggal:d?fmt(x.date):'',Judul:x.title,Link:x.link,Status:STL[x.status]||x.status,Keterangan:x.note,Upload:x.status==='uploaded'?'√':''}});
